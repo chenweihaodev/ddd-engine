@@ -6,6 +6,7 @@ import com.wayne.ddd.core.event.DomainEventPublisher;
 import com.wayne.ddd.core.event.IDomainEvent;
 import com.wayne.ddd.core.repository.EventStore;
 import com.wayne.ddd.core.repository.ITemporalRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,7 +38,6 @@ public abstract class AbstractEventSourcedRepository<T extends EventSourcedAggre
         this.aggregateFactory = aggregateFactory;
     }
 
-
     /**
      * Saves the uncommitted events of the aggregate to the event store.
      * Applies optimistic concurrency control using the expected version.
@@ -45,7 +45,13 @@ public abstract class AbstractEventSourcedRepository<T extends EventSourcedAggre
      * @param aggregate the aggregate to save
      */
     @Override
-    public void save(T aggregate) {
+    @Transactional(rollbackFor = Exception.class)
+    public final void save(T aggregate) {
+        doSave(aggregate);
+        afterSave(aggregate);
+    }
+
+    protected void doSave(T aggregate) {
         List<IDomainEvent> events = aggregate.getUncommittedEvents();
         if (events.isEmpty()) {
             return;
@@ -59,6 +65,10 @@ public abstract class AbstractEventSourcedRepository<T extends EventSourcedAggre
         }
 
         aggregate.markChangesAsCommitted();
+    }
+
+    protected void afterSave(T aggregate) {
+
     }
 
     @Override

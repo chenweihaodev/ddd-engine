@@ -29,8 +29,7 @@ public abstract class SnapshotableEventSourcedRepository<T extends EventSourcedA
     }
 
     @Override
-    public void save(T aggregate) {
-        super.save(aggregate);
+    public void afterSave(T aggregate) {
         if (aggregate instanceof Snapshotable<?> snapshotable) {
             snapshotManager.tryCreatePersistentSnapshot(snapshotable, snapshotType);
         }
@@ -69,7 +68,7 @@ public abstract class SnapshotableEventSourcedRepository<T extends EventSourcedA
             fromVersion = snapshot.version() + 1;
         }
 
-        if (replay(aggregate, id, fromVersion, toVersion, occurredOn) == null && snapshot == null) {
+        if (super.replay(aggregate, id, fromVersion, toVersion, occurredOn) == null && snapshot == null) {
             return null;
         }
 

@@ -11,8 +11,9 @@
 - **事件双发布与无感监听**：本地 + 远程双发布，远程事件消费后无缝转为本地事件监听；结合发件箱（Outbox）保障跨服务投递一致性、重试与顺序性。
 - **双轨快照策略**：Redis 读时加速与 DB 写时兜底解耦，支持按聚合类型定制触发策略。
 - **SPI 可插拔**：事件注册器、事件序列化、快照序列化、MQ 生产者/消费者、快照存储均可替换。
-- **零 Spring 污染的核心契约**：`ddd-core` 纯 Java 接口与值对象，与 Spring/MyBatis 完全隔离。
+- **零 Spring 污染的核心契约**：`ddd-eventsourcing-core` 纯 Java 接口与值对象，与 Spring/MyBatis 完全隔离。
 - **更多功能，敬请探索**
+
 
 ## 🏗️ 模块结构
 
@@ -31,8 +32,8 @@
 ```xml
 <dependency>
     <groupId>com.wayne.ddd</groupId>
-    <artifactId>ddd-spring-boot-starter</artifactId>
-    <version>1.0.0</version>
+    <artifactId>ddd-eventsourcing-spring-boot-starter</artifactId>
+    <version>0.1.0</version>
 </dependency>
 ```
 
@@ -109,3 +110,9 @@ com.wayne.ddd.demo.api.WalletController 提供了示例调用API
 | `GET /wallet/{id}` | 查询一个钱包余额状态 |
 | `POST /wallet/deposit` | 向钱包存入一笔金额 |
 | `POST /wallet/withdraw` | 向钱包提取一笔金额 |
+
+
+## 📌 设计约定与注意事项
+
+### 事务边界
+仓储 save 默认保证单聚合写入（事件、快照、发件箱）的原子性；跨聚合用例请在应用服务或领域服务方法上添加 @Transactional，Spring 事务传播会自动合并。
