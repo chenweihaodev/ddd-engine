@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: ddd-eventsourcing-demo
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/ddd_engine?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: wayne2988
+
+# DDD引擎相关配置
+ddd:
+  event:
+    # 事件注册器
+    registry:
+      auto-register: true
+      base-package: com.wayne.ddd.demo.domain.event
+
+    # 发件箱
+    outbox:
+      enabled: true
+      batch-size: 50
+      max-attempts: 3
+      # 启用定时处理
+      scheduling-enabled: true
+
+    # 事件RocketMq配置
+    rocketmq:
+      producer:
+        endpoints: 127.0.0.1:8081
+      consumer:
+        endpoints: 127.0.0.1:8081
+    messaging:
+      default-topic: ddd-domain-events
+      listeners:
+        - topic: ddd-domain-events
+          tag: 'Wallet:WalletDepositedContract'
+          consumerGroup: ddd-consumer-group
+
+  # 快照
+  snapshot:
+    default-policy:
+      persistent:
+        # 启动快照持久化，默认false
+        enabled: true
+    aggregatePolicies:
+      # 钱包聚合定制配置
+      wallet:
+        cache:
+          version-threshold: 20
+          retention-period: 7d

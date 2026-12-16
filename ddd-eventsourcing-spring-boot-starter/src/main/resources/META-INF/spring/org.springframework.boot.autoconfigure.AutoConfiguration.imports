@@ -1,0 +1,9 @@
+com.wayne.ddd.starter.autoconfigure.DddEngineAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.EventRegistryAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.EventSerializerAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.EventCodecAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.EventPublisherAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.RepositoryAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.SnapshotAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.OutboxAutoConfiguration
+com.wayne.ddd.starter.autoconfigure.RocketMQAutoConfiguration
