@@ -22,6 +22,7 @@ public class Wallet extends EventSourcedAggregateRoot<WalletId> implements Snaps
 
     public static Wallet create(WalletId walletId) {
         Wallet wallet = new Wallet();
+        wallet.id = walletId;
         wallet.registerEvent(WalletCreatedEvent.of(walletId));
         return wallet;
     }

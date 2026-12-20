@@ -42,7 +42,7 @@
 执行仓库根目录下的脚本：
 
 ```text
-db/ddd-engine.sql
+db/ddd_engine.sql
 ```
 
 该脚本会创建三大核心表：

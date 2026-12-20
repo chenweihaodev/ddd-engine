@@ -33,16 +33,18 @@ public abstract class EventSourcedAggregateRoot<ID extends BaseId<?>> extends Ag
     }
 
     protected void registerEvent(IDomainEvent event) {
-        this.apply(event);
-
         int nextVersion = this.getVersion() + 1;
+
         EventMetadata metadata = EventMetadata.of(
                 event.getClass().getSimpleName(),
                 this.getClass().getSimpleName(),
                 this.getId().getValue().toString(),
                 nextVersion);
 
-        super.registerEvent(event.withMetadata(metadata));
+        IDomainEvent enrichedEvent = event.withMetadata(metadata);
+
+        super.registerEvent(enrichedEvent);
+        this.apply(enrichedEvent);
         this.setVersion(nextVersion);
     }
 }

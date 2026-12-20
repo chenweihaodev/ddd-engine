@@ -4,9 +4,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.wayne</groupId>
+    <groupId>com.wayne.ddd</groupId>
     <artifactId>ddd-engine</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
     <modules>
         <module>ddd-eventsourcing-core</module>
@@ -15,7 +15,7 @@
     </modules>
 
     <properties>
-        <ddd.version>0.2.0-SNAPSHOT</ddd.version>
+        <ddd.version>0.1.0</ddd.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -28,12 +28,12 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>com.wayne</groupId>
+                <groupId>com.wayne.ddd</groupId>
                 <artifactId>ddd-eventsourcing-core</artifactId>
                 <version>${ddd.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.wayne</groupId>
+                <groupId>com.wayne.ddd</groupId>
                 <artifactId>ddd-eventsourcing-spring-boot-starter</artifactId>
                 <version>${ddd.version}</version>
             </dependency>
@@ -63,15 +63,15 @@
         </dependencies>
     </dependencyManagement>
 
-<!--    <build>-->
-<!--        <plugins>-->
-<!--            <plugin>-->
-<!--                <groupId>org.apache.maven.plugins</groupId>-->
-<!--                <artifactId>maven-compiler-plugin</artifactId>-->
-<!--                <configuration>-->
-<!--                    <parameters>true</parameters>-->
-<!--                </configuration>-->
-<!--            </plugin>-->
-<!--        </plugins>-->
-<!--    </build>-->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

@@ -14,8 +14,11 @@ import java.util.Optional;
 @Service
 public class WalletApplicationService {
 
-    @Autowired
-    private WalletRepository walletRepository;
+    private final WalletRepository walletRepository;
+
+    public WalletApplicationService(WalletRepository walletRepository) {
+        this.walletRepository = walletRepository;
+    }
 
     public WalletId createWallet() {
         Wallet wallet = Wallet.create(WalletId.generate());
