@@ -21,7 +21,7 @@ public class DefaultOutboxProcessor implements OutboxProcessor {
 
     public DefaultOutboxProcessor(OutboxService outboxService, OutboxProperties outboxProperties, PartitionedExecutor partitionedExecutor) {
         this.outboxService = outboxService;
-        processingSemaphore = new Semaphore(outboxProperties.getBatchConcurrency());
+        processingSemaphore = new Semaphore(outboxProperties.getBatch().getBatchConcurrency());
         this.partitionedExecutor = partitionedExecutor;
     }
 

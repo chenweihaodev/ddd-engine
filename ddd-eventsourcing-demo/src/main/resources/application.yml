@@ -18,10 +18,14 @@ ddd:
     # 发件箱
     outbox:
       enabled: true
-      batch-size: 50
-      max-attempts: 3
-      # 启用定时处理
-      scheduling-enabled: true
+      duplicate-strategy: THROW
+      batch:
+        batch-size: 50
+      retry:
+        max-attempts: 3
+      # 定时调度
+      scheduler:
+        scheduling-enabled: true
 
     # 事件RocketMq配置
     rocketmq:
@@ -48,3 +52,6 @@ ddd:
         cache:
           version-threshold: 20
           retention-period: 7d
+        persistent:
+          # 设置为1，方便演示
+          version-threshold: 1

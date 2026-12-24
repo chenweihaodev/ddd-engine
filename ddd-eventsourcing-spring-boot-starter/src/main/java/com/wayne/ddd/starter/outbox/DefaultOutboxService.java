@@ -4,6 +4,7 @@ import com.wayne.ddd.core.event.DomainEvent;
 import com.wayne.ddd.core.event.DomainEventCodec;
 import com.wayne.ddd.core.event.EventMetadata;
 import com.wayne.ddd.core.event.IDomainEvent;
+import com.wayne.ddd.core.exception.DuplicateOutboxEventException;
 import com.wayne.ddd.core.outbox.*;
 import com.wayne.ddd.starter.event.publisher.EventPublisherRouter;
 import com.wayne.ddd.starter.properties.OutboxProperties;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.util.CollectionUtils;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,30 +26,32 @@ public class DefaultOutboxService implements OutboxService{
     private final OutboxProperties outboxProperties;
     private final EventPublisherRouter eventPublisherRouter;
     private final DomainEventCodec eventCodec;
+    private final OutboxRetryPolicy retryPolicy;
 
-    public DefaultOutboxService(OutboxStore outboxRepository, OutboxProperties outboxProperties, EventPublisherRouter eventPublisherRouter, DomainEventCodec eventCodec) {
+    public DefaultOutboxService(OutboxStore outboxRepository, OutboxProperties outboxProperties, EventPublisherRouter eventPublisherRouter, DomainEventCodec eventCodec, OutboxRetryPolicy retryPolicy) {
         this.outboxRepository = outboxRepository;
         this.outboxProperties = outboxProperties;
         this.eventPublisherRouter = eventPublisherRouter;
         this.eventCodec = eventCodec;
+        this.retryPolicy = retryPolicy;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<OutboxMessage> fetchPending() {
-        return outboxRepository.findPending(outboxProperties.getBatchSize());
+        return outboxRepository.findPending(outboxProperties.getBatch().getBatchSize());
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<OutboxMessage> fetchRetryable() {
-        return outboxRepository.findRetryable(outboxProperties.getBatchSize(), outboxProperties.getMaxAttempts(), LocalDateTime.now());
+        return outboxRepository.findRetryable(outboxProperties.getBatch().getBatchSize(), outboxProperties.getRetry().getMaxAttempts(), LocalDateTime.now());
     }
 
     @Override
     @Transactional
     public int cleanupProcessed() {
-        LocalDateTime cutoff = LocalDateTime.now().minusDays(outboxProperties.getRetentionDays());
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(outboxProperties.getBatch().getRetentionDays());
         return outboxRepository.deleteProcessedBefore(cutoff);
     }
 
@@ -57,21 +61,33 @@ public class DefaultOutboxService implements OutboxService{
         try {
             outboxRepository.save(message);
         } catch (DuplicateKeyException e) {
+            if (outboxProperties.getDuplicateStrategy() == DuplicateOutboxStrategy.THROW) {
+                throw new DuplicateOutboxEventException(message.getEventId(), e);
+            }
             log.warn("Event {} already exists in outbox, skipping.", message.getEventId());
         }
     }
 
     @Override
     @Transactional
-    public void recordAll(List<OutboxMessage> events) {
-        if (CollectionUtils.isEmpty(events)) return;
-        if (outboxProperties.isSaveBatch()) {
-            // 如果发件箱表有 event_id 唯一索引，批量插入如果抛出异常，说明数据库已有该事件（极端并发下）
-            // 为了不让整个批次回滚，可以在 Repository 层用 INSERT IGNORE 或 ON DUPLICATE KEY UPDATE
-            outboxRepository.saveBatch(events);
+    public void recordAll(List<OutboxMessage> messages) {
+        if (CollectionUtils.isEmpty(messages)) return;
+        if (outboxProperties.getBatch().isSaveBatch()) {
+            try {
+                outboxRepository.saveBatch(messages);
+            } catch (DuplicateKeyException e) {
+                if (outboxProperties.getDuplicateStrategy() == DuplicateOutboxStrategy.THROW) {
+                    List<String> eventIds = messages.stream()
+                            .map(OutboxMessage::getEventId)
+                            .toList();
+                    throw new DuplicateOutboxEventException(eventIds, e);
+                }
+                // IGNORE：降级逐条，避免整批被吞
+                messages.forEach(this::record);
+            }
             return;
         }
-        events.forEach(this::record);
+        messages.forEach(this::record);
     }
 
     @Override
@@ -119,17 +135,19 @@ public class DefaultOutboxService implements OutboxService{
     }
 
     private void markAsFailed(OutboxMessage message, String reason) {
-        message.markAsFailed(reason);
+        Duration delay = retryPolicy.nextDelay(message.getRetryCount());
+        LocalDateTime nextRetryTime = LocalDateTime.now().plus(delay);
+        message.markAsFailed(reason, nextRetryTime);
         outboxRepository.updateStatus(message, OutboxStatus.PROCESSING);
 
-        if (message.getRetryCount() == outboxProperties.getAlertThreshold()) {
+        if (message.getRetryCount() == outboxProperties.getRetry().getAlertThreshold()) {
             // 防死循环：失败事件本身为告警事件，则不在触发告警
             if (AlertableEvent.class.isAssignableFrom(message.getPayload().getClass())) {
                 return;
             }
 
             try {
-                Class<? extends IDomainEvent> alertClass = outboxProperties.getAlertEventClass();
+                Class<? extends IDomainEvent> alertClass = outboxProperties.getRetry().getAlertEventClass();
                 IDomainEvent alertEvent = createAlertEvent(alertClass, message, reason);
                 if (alertClass.getAnnotation(DomainEvent.class).useOutbox()) {
                     record(OutboxMessage.wrap(alertEvent));

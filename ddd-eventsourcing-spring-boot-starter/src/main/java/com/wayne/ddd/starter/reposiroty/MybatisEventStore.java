@@ -34,10 +34,7 @@ public abstract class MybatisEventStore<M extends BaseMapper<E>, E extends Event
         try {
             this.saveBatch(records);
         } catch (DuplicateKeyException e) {
-            throw new OptimisticConcurrencyException(
-                    String.format("Concurrency conflict for aggregate [%s:%s]. Expected version: %d",
-                            aggregateType, aggregateId, expectedVersion)
-            );
+            throw new OptimisticConcurrencyException(aggregateType, aggregateId, expectedVersion);
         }
     }
 

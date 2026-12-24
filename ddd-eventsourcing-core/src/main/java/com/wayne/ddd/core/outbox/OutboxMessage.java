@@ -57,15 +57,11 @@ public class OutboxMessage {
         this.processedAt = LocalDateTime.now();
     }
 
-    public void markAsFailed(String error) {
+    public void markAsFailed(String error, LocalDateTime nextRetryTime) {
         this.status = OutboxStatus.FAILED;
         this.lastError = error;
         this.retryCount++;
-
-        // 指数退避：2^1=2分, 2^2=4分... 最大等待 64 分钟
-        long delayMinutes = (long) Math.pow(2, Math.min(retryCount, 6));
-        this.nextRetryTime = LocalDateTime.now().plusMinutes(delayMinutes);
-
+        this.nextRetryTime = nextRetryTime;
     }
 
     public IDomainEvent getPayload() {

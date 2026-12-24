@@ -9,6 +9,10 @@ public class DomainException extends RuntimeException {
         super(message);
     }
 
+    public DomainException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
     public DomainException(String messageKey, Object[] args, String defaultMessage) {
         super(defaultMessage);
         this.messageKey = messageKey;

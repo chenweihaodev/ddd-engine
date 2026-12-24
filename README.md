@@ -72,9 +72,12 @@ ddd:
 
     outbox:
       enabled: true
-      batch-size: 50
-      max-attempts: 3
-      scheduling-enabled: true
+      batch:
+        batch-size: 50
+      retry:
+        max-attempts: 3
+      scheduler:
+        scheduling-enabled: true
 
     rocketmq:
       producer:
