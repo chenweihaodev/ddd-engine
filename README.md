@@ -2,7 +2,7 @@
 
 > 面向金融级场景的 DDD + 事件溯源 + CQRS 实战框架。
 > 内置发件箱（Outbox）、快照（Snapshot）、事件驱动通信，三大存储统一抽象
-> 当前版本：`v0.1.0`，处于早期演进阶段，核心 API 已可用，后续将逐步补充相关能力。
+> 当前版本：`v0.1.*`，处于早期演进阶段，核心 API 已可用，后续将逐步补充相关能力。
 
 ## ✨ 核心特性
 
@@ -14,7 +14,6 @@
 - **零 Spring 污染的核心契约**：`ddd-eventsourcing-core` 纯 Java 接口与值对象，与 Spring/MyBatis 完全隔离。
 - **更多功能，敬请探索**
 
-
 ## 🏗️ 模块结构
 
 | 模块 | 职责 |
@@ -24,6 +23,9 @@
 | `ddd-eventsourcing-demo` | 最小可运行示例|
 | `db` | 框架核心库表脚本：`ddd-engine.sql`|
 
+## 📌 版本与变更
+
+当前版本：`v0.1.1`。完整变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 🚀 快速开始
 
@@ -33,7 +35,7 @@
 <dependency>
     <groupId>com.wayne.ddd</groupId>
     <artifactId>ddd-eventsourcing-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 
@@ -119,3 +121,7 @@ com.wayne.ddd.demo.api.WalletController 提供了示例调用API
 
 ### 事务边界
 仓储 save 默认保证单聚合写入（事件、快照、发件箱）的原子性；跨聚合用例请在应用服务或领域服务方法上添加 @Transactional，Spring 事务传播会自动合并。
+
+## 📄 License
+
+[Apache License 2.0](./LICENSE)
